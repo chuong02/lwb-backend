@@ -25,17 +25,19 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-v4o#w&6l4gz0k^dv_-3d5hsspts8d=ctfmq^u5#*k)ls!3jbhi'
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
+DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() in (
+    "true", "1", "yes"
+)
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',')
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1"
+    ).split(",")
     if host.strip()
 ]
-
 
 # Application definition
 
@@ -131,11 +133,16 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# Dashboard read data
+MAILERS = {}
+#HSTS
+PUBLIC_HTTPS = os.getenv(
+    "DJANGO_PUBLIC_HTTPS", "false"
+).lower() == "true"
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+SESSION_COOKIE_SECURE = PUBLIC_HTTPS
+CSRF_COOKIE_SECURE = PUBLIC_HTTPS
+
+# Tạm xử lý HTTPS tại reverse proxy
+SECURE_SSL_REDIRECT = False
+SECURE_HSTS_SECONDS = 0
